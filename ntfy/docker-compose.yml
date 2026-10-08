@@ -1,5 +1,7 @@
 services:
   ntfy:
+    cpus: 0.5
+    mem_limit: 256M
     image: binwiederhier/ntfy
     container_name: ntfy
     command:

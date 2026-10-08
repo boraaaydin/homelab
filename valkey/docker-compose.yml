@@ -1,5 +1,7 @@
 services:
   valkey:
+    cpus: 1
+    mem_limit: 512M
     image: ${DOCKER_IMAGE}:${DOCKER_TAG}
     container_name: valkey
     environment:

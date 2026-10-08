@@ -1,5 +1,7 @@
 services:
   couchbase:
+    cpus: 2
+    mem_limit: 4G
     image: couchbase:${COUCHBASE_TAG:-community}
     container_name: couchbase
     deploy:

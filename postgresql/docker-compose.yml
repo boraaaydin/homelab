@@ -19,6 +19,8 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "2"
+          memory: 2G
           pids: 200
     labels:
       - 'traefik.enable=true'

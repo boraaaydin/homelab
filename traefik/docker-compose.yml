@@ -1,5 +1,7 @@
 services:
   traefik:
+    cpus: 1
+    mem_limit: 512M
     container_name: traefik
     restart: unless-stopped
     image: "traefik:v3.6.10"

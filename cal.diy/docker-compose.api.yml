@@ -10,6 +10,8 @@
 # /api/v2 (REWRITE_API_V2_PREFIX=true), so no extra domain or certificate is needed.
 services:
   calcom-api:
+    cpus: 1
+    mem_limit: 1G
     build:
       context: ${CALCOM_SOURCE_DIR}
       dockerfile: apps/api/v2/Dockerfile

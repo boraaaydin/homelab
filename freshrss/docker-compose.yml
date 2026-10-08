@@ -1,5 +1,7 @@
 services:
   freshrss:
+    cpus: 0.5
+    mem_limit: 256M
     container_name: freshrss
     image: freshrss/freshrss:${DOCKER_TAG}
     hostname: freshrss

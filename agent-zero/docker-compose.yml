@@ -1,5 +1,7 @@
 services:
   agent-zero:
+    cpus: 2
+    mem_limit: 4G
     image: agent0ai/agent-zero:${DOCKER_TAG:-latest}
     container_name: agent-zero
     restart: unless-stopped

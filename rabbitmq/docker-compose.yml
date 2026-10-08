@@ -1,5 +1,7 @@
 services:
   rabbitmq:
+    cpus: 1
+    mem_limit: 1G
     image: rabbitmq:${RABBITMQ_IMAGE_TAG:-4.2-management-alpine}
     container_name: rabbitmq
     environment:

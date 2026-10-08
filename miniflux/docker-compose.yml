@@ -1,5 +1,7 @@
 services:
   miniflux:
+    cpus: 0.5
+    mem_limit: 256M
     image: miniflux/miniflux:${MINIFLUX_VERSION}
     container_name: miniflux
     pids_limit: 100

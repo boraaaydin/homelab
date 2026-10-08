@@ -1,5 +1,7 @@
 services:
   ceph-demo:
+    cpus: 2
+    mem_limit: 4G
     container_name: ceph-demo
     image: ${DOCKER_IMAGE}:${DOCKER_TAG}
     platform: linux/amd64

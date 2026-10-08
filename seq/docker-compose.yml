@@ -1,5 +1,7 @@
 services:
   seq:
+    cpus: 1
+    mem_limit: 1G
     image: datalust/seq:latest
     container_name: seq_container
     restart: always

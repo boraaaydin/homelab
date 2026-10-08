@@ -1,5 +1,7 @@
 services:
   seaweedfs-master:
+    cpus: 0.5
+    mem_limit: 256M
     container_name: seaweedfs-master
     image: ${DOCKER_IMAGE}:${DOCKER_TAG}
     command: master -ip=seaweedfs-master -ip.bind=0.0.0.0 -metricsPort=9327
@@ -33,6 +35,8 @@ services:
       - shared_network
 
   seaweedfs-volume:
+    cpus: 1
+    mem_limit: 512M
     container_name: seaweedfs-volume
     image: ${DOCKER_IMAGE}:${DOCKER_TAG}
     command: volume -mserver=seaweedfs-master:9333 -ip=seaweedfs-volume -ip.bind=0.0.0.0 -port=8080 -metricsPort=9328
@@ -66,6 +70,8 @@ services:
       - shared_network
 
   seaweedfs-filer:
+    cpus: 1
+    mem_limit: 512M
     container_name: seaweedfs-filer
     image: ${DOCKER_IMAGE}:${DOCKER_TAG}
     command: filer -master=seaweedfs-master:9333 -ip=seaweedfs-filer -ip.bind=0.0.0.0 -metricsPort=9329
@@ -99,6 +105,8 @@ services:
       - shared_network
 
   seaweedfs-s3:
+    cpus: 1
+    mem_limit: 512M
     container_name: seaweedfs-s3
     image: ${DOCKER_IMAGE}:${DOCKER_TAG}
     command: s3 -filer=seaweedfs-filer:8888 -ip.bind=0.0.0.0 -config=/etc/seaweedfs/s3.json -allowedOrigins=${CORS_ALLOWED_ORIGINS}

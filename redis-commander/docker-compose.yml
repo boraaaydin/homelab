@@ -1,5 +1,7 @@
 services:
   redis-commander:
+    cpus: 0.5
+    mem_limit: 256M
     image: rediscommander/redis-commander:latest
     container_name: redis-commander
     restart: unless-stopped

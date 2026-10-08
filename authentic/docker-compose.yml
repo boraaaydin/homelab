@@ -1,6 +1,8 @@
 ---
 services:
   server:
+    cpus: 2
+    mem_limit: 2G
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2025.2.4}
     container_name: authentik-server
     restart: unless-stopped
@@ -38,6 +40,8 @@ services:
       - 'traefik.http.services.authentik.loadbalancer.server.port=9000'
 
   worker:
+    cpus: 1
+    mem_limit: 1G
     image: ${AUTHENTIK_IMAGE:-ghcr.io/goauthentik/server}:${AUTHENTIK_TAG:-2025.2.4}
     container_name: authentik-worker
     restart: unless-stopped

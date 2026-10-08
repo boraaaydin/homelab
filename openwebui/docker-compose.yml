@@ -12,6 +12,8 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "4"
+          memory: 8G
           pids: 100
 
   open-webui:
@@ -41,6 +43,8 @@ services:
     deploy:
       resources:
         limits:
+          cpus: "2"
+          memory: 2G
           pids: 100
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080"]

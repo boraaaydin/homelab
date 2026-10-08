@@ -1,5 +1,7 @@
 services:
   bugsink:
+    cpus: 1
+    mem_limit: 512M
     image: bugsink/bugsink:${BUGSINK_VERSION}
     container_name: bugsink
     restart: unless-stopped

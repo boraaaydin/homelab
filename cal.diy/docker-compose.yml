@@ -1,5 +1,7 @@
 services:
   calcom:
+    cpus: 2
+    mem_limit: 2G
     image: ${DOCKER_IMAGE}:${DOCKER_TAG}
     # Cal.com ships arch-specific tags, so the platform is pinned in the
     # environment file alongside DOCKER_TAG instead of inferred from the host.

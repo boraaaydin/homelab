@@ -1,5 +1,7 @@
 services:
   minio:
+    cpus: 1
+    mem_limit: 1G
     container_name: minio
     image: ${DOCKER_IMAGE}:${DOCKER_TAG}
     command: server /data --console-address ":9001"
@@ -50,6 +52,8 @@ services:
       - shared_network
 
   minio-init:
+    cpus: 0.5
+    mem_limit: 128M
     image: ${DOCKER_CLIENT_IMAGE}:${DOCKER_CLIENT_TAG}
     depends_on:
       minio:

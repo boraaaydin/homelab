@@ -1,5 +1,7 @@
 services:
   mongo-express:
+    cpus: 0.5
+    mem_limit: 256M
     image: mongo-express:${MONGO_EXPRESS_TAG}
     container_name: mongo-express
     environment:

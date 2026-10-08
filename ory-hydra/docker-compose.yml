@@ -1,5 +1,7 @@
 services:
   hydra-migrate:
+    cpus: 0.5
+    mem_limit: 256M
     container_name: ${HYDRA_MIGRATE_CONTAINER}
     image: oryd/hydra:${HYDRA_VERSION}
     command: migrate sql -e --yes
@@ -10,6 +12,8 @@ services:
     pids_limit: 100
 
   hydra:
+    cpus: 1
+    mem_limit: 512M
     container_name: ${HYDRA_CONTAINER}
     image: oryd/hydra:${HYDRA_VERSION}
     command: serve -c /etc/config/hydra/config.yml all --dev
