@@ -109,11 +109,25 @@ A comprehensive solution for deploying and managing self-hosted applications wit
 | [**Glitchtip**](https://glitchtip.com/) | Error tracking, Application performance, uptime monitoring tool | Monitoring |
 | [**MongoExpress**](https://github.com/mongo-express/mongo-express) | Mongodb admin interface | Database Management |
 | [**Seq**](https://datalust.co/seq) | Centralized structured logging platform | Logging |
+| [**Grafana + Loki + Alloy**](https://grafana.com/oss/loki/) | Dashboards, log aggregation and collection | Logging |
 
 ### 📄 Document Management
 | Application | Description | Category |
 |------------|-------------|----------|
 | [**Stirling-PDF**](https://stirlingpdf.com/) | Locally hosted PDF manipulation tool | PDF Tools |
+
+## 📜 Sending Logs to Loki via Alloy
+
+The [Grafana + Loki + Alloy](grafana-stack/README.md) stack accepts OpenTelemetry logs over OTLP/HTTP. Alloy forwards them to Loki.
+
+| From | URL |
+|------|-----|
+| Containers on `shared_network` | `http://alloy:4318/v1/logs` |
+| Host or other clients (through Traefik) | `https://ALLOY_DOMAIN_PREFIX.DOMAIN/v1/logs` (default prefix: `alloy`) |
+
+Only logs are accepted, not traces or metrics. There is no authentication.
+
+Logs that containers write to stdout/stderr are collected by Alloy automatically and need no URL.
 
 ## 🤝 Contributing
 

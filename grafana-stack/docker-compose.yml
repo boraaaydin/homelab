@@ -1,0 +1,156 @@
+services:
+  grafana:
+    cpus: 1
+    mem_limit: 512M
+    # Higher than the usual 100: Grafana runs its bundled data source plugins as separate processes.
+    pids_limit: 300
+    container_name: grafana
+    image: grafana/grafana:${DOCKER_TAG:-13.4.1}
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+    environment:
+      - TZ=${TZ:-Europe/Istanbul}
+      # No login: every visitor is an admin. For local use only.
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+      - GF_AUTH_BASIC_ENABLED=false
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_SERVER_ROOT_URL=https://${DOMAIN_PREFIX}.${DOMAIN}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./config/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      loki:
+        condition: service_healthy
+    networks:
+      - shared_network
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    labels:
+      - 'traefik.enable=true'
+      # HTTP Router
+      - 'traefik.http.routers.grafana.rule=Host(`${DOMAIN_PREFIX}.${DOMAIN}`)'
+      - 'traefik.http.routers.grafana.entrypoints=web'
+      - 'traefik.http.routers.grafana.middlewares=redirect-to-https'
+      # HTTPS Router
+      - 'traefik.http.routers.grafana-secure.rule=Host(`${DOMAIN_PREFIX}.${DOMAIN}`)'
+      - 'traefik.http.routers.grafana-secure.entrypoints=websecure'
+      - 'traefik.http.routers.grafana-secure.tls=true'
+      - 'traefik.http.routers.grafana-secure.tls.certresolver=cloudflare'
+      # Service
+      - 'traefik.http.services.grafana.loadbalancer.server.port=3000'
+      # Middleware for HTTPS redirect
+      - 'traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https'
+      - 'traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true'
+
+  loki:
+    cpus: 1
+    mem_limit: 512M
+    pids_limit: 100
+    container_name: loki
+    image: grafana/loki:${LOKI_DOCKER_TAG:-3.7.11}
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+    command: -config.file=/etc/loki/config.yaml
+    volumes:
+      - loki-data:/loki
+      - ./config/loki.yaml:/etc/loki/config.yaml:ro
+    networks:
+      - shared_network
+    healthcheck:
+      # The Loki image is distroless (no shell, no curl); the binary checks /ready itself.
+      test: ["CMD", "/usr/bin/loki", "-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    labels:
+      - 'traefik.enable=true'
+      # HTTP Router
+      - 'traefik.http.routers.loki.rule=Host(`${LOKI_DOMAIN_PREFIX:-loki}.${DOMAIN}`)'
+      - 'traefik.http.routers.loki.entrypoints=web'
+      - 'traefik.http.routers.loki.middlewares=redirect-to-https'
+      # HTTPS Router
+      - 'traefik.http.routers.loki-secure.rule=Host(`${LOKI_DOMAIN_PREFIX:-loki}.${DOMAIN}`)'
+      - 'traefik.http.routers.loki-secure.entrypoints=websecure'
+      - 'traefik.http.routers.loki-secure.tls=true'
+      - 'traefik.http.routers.loki-secure.tls.certresolver=cloudflare'
+      # Service
+      - 'traefik.http.services.loki.loadbalancer.server.port=3100'
+      # Middleware for HTTPS redirect
+      - 'traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https'
+      - 'traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true'
+
+  # Collects the logs of all containers on this Docker host and ships them to Loki.
+  alloy:
+    cpus: 0.5
+    mem_limit: 512M
+    pids_limit: 100
+    container_name: alloy
+    image: grafana/alloy:${ALLOY_DOCKER_TAG:-v1.23.0}
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+    command: run --disable-reporting --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
+    volumes:
+      - ./config/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy-data:/var/lib/alloy/data
+      # Grants access to the whole Docker API; ":ro" does not restrict API calls.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      loki:
+        condition: service_healthy
+    networks:
+      - shared_network
+    healthcheck:
+      # The Alloy image has no curl, so the request is made with bash.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/12345 && printf 'GET /-/ready HTTP/1.0\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    labels:
+      - 'traefik.enable=true'
+      # HTTP Router
+      - 'traefik.http.routers.alloy.rule=Host(`${ALLOY_DOMAIN_PREFIX:-alloy}.${DOMAIN}`)'
+      - 'traefik.http.routers.alloy.entrypoints=web'
+      - 'traefik.http.routers.alloy.middlewares=redirect-to-https'
+      - 'traefik.http.routers.alloy.service=alloy'
+      # HTTPS Router
+      - 'traefik.http.routers.alloy-secure.rule=Host(`${ALLOY_DOMAIN_PREFIX:-alloy}.${DOMAIN}`)'
+      - 'traefik.http.routers.alloy-secure.entrypoints=websecure'
+      - 'traefik.http.routers.alloy-secure.tls=true'
+      - 'traefik.http.routers.alloy-secure.tls.certresolver=cloudflare'
+      - 'traefik.http.routers.alloy-secure.service=alloy'
+      # OTLP/HTTP logs on the same domain, forwarded to the receiver port
+      - 'traefik.http.routers.alloy-otlp.rule=Host(`${ALLOY_DOMAIN_PREFIX:-alloy}.${DOMAIN}`) && Path(`/v1/logs`)'
+      - 'traefik.http.routers.alloy-otlp.entrypoints=websecure'
+      - 'traefik.http.routers.alloy-otlp.tls=true'
+      - 'traefik.http.routers.alloy-otlp.tls.certresolver=cloudflare'
+      - 'traefik.http.routers.alloy-otlp.service=alloy-otlp'
+      - 'traefik.http.services.alloy-otlp.loadbalancer.server.port=4318'
+      # Service
+      - 'traefik.http.services.alloy.loadbalancer.server.port=12345'
+      # Middleware for HTTPS redirect
+      - 'traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https'
+      - 'traefik.http.middlewares.redirect-to-https.redirectscheme.permanent=true'
+
+volumes:
+  grafana-data:
+  loki-data:
+  alloy-data:
+
+networks:
+  shared_network:
+    external: true
